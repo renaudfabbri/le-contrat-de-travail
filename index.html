@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1A5C2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Quiz - Le travail en France</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#12190F;--dk:#143F22;--green:#1A5C2E;--green2:#2D7A42;--greenlt:#EDF5EF;
+  --amber:#9A6010;--amberlt:#FDF3DC;--amberbd:#D4A830;
+  --red:#A02020;--redlt:#FBEAE8;
+  --cream:#F5F8F2;--paper:#FAFDF8;--border:#D4E0CC;--muted:#5E6E58;
+  --sh:0 2px 16px rgba(20,63,34,.10);--r:14px;
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink);
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+header{background:var(--green);color:#fff;padding:14px 18px;text-align:center;
+  position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+header .ttl{font-family:'Playfair Display',serif;font-weight:900;font-size:1.15rem}
+header .sub{font-size:.78rem;opacity:.9;margin-top:1px}
+.prog-wrap{display:none;background:var(--paper);padding:10px 18px;border-bottom:1px solid var(--border);
+  position:sticky;top:54px;z-index:15}
+.prog-top{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);
+  font-weight:600;margin-bottom:6px}
+.prog-track{height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));
+  border-radius:99px;transition:width .35s ease}
+main{max-width:680px;margin:0 auto;padding:18px 16px 60px}
+
+/* Accueil */
+.hero-card{background:var(--paper);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);
+  border:1px solid var(--border)}
+.hero-svg{display:block;width:100%;height:auto}
+.hero-body{padding:22px 20px}
+.hero-body h1{font-family:'Playfair Display',serif;font-weight:900;font-size:1.5rem;color:var(--dk);
+  line-height:1.2;margin-bottom:8px}
+.hero-body p{color:var(--muted);font-size:.95rem;margin-bottom:6px}
+.themes{margin:18px 0;display:flex;flex-direction:column;gap:8px}
+.th-item{display:flex;align-items:center;gap:11px;background:var(--greenlt);
+  border:1px solid var(--border);border-radius:10px;padding:10px 13px}
+.th-item .ic{font-size:1.25rem;line-height:1}
+.th-item .nm{font-weight:600;font-size:.9rem;color:var(--dk)}
+.th-item .lb{font-size:.74rem;color:var(--muted)}
+.field{margin-top:16px}
+.field label{display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:var(--dk)}
+.field input{width:100%;padding:13px 14px;border:2px solid var(--border);border-radius:10px;
+  font-size:1rem;font-family:inherit;background:#fff}
+.field input:focus{outline:none;border-color:var(--green)}
+.err{display:none;color:var(--red);font-size:.82rem;margin-top:6px;font-weight:600}
+.btn{width:100%;padding:15px;border:none;border-radius:11px;background:var(--green);color:#fff;
+  font-size:1.02rem;font-weight:700;font-family:inherit;cursor:pointer;margin-top:16px;
+  transition:transform .1s,background .2s}
+.btn:hover{background:var(--green2)}
+.btn:active{transform:scale(.985)}
+.note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+
+/* Question */
+.q-head{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.q-chip{background:var(--amberlt);color:var(--amber);border:1px solid var(--amberbd);
+  font-size:.74rem;font-weight:700;padding:4px 11px;border-radius:99px}
+.q-card{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);
+  border:1px solid var(--border);padding:20px}
+.q-txt{font-size:1.18rem;font-weight:700;color:var(--dk);line-height:1.35;margin-bottom:18px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:#fff;border:2px solid var(--border);border-radius:11px;padding:13px 14px;
+  font-size:.98rem;font-family:inherit;color:var(--ink);cursor:pointer;transition:all .15s}
+.opt:hover:not(:disabled){border-color:var(--green2);background:var(--greenlt)}
+.opt .ltr{flex:none;width:30px;height:30px;border-radius:8px;background:var(--cream);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.9rem;color:var(--dk)}
+.opt.ok{border-color:var(--green);background:var(--greenlt)}
+.opt.ok .ltr{background:var(--green);color:#fff;border-color:var(--green)}
+.opt.ko{border-color:var(--red);background:var(--redlt)}
+.opt.ko .ltr{background:var(--red);color:#fff;border-color:var(--red)}
+.opt.show-ok{border-color:#2A7A4B;background:var(--greenlt);opacity:.85}
+.opt.show-ok .ltr{background:#2A7A4B;color:#fff;border-color:#2A7A4B}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:16px;padding:14px;border-radius:11px;font-size:.92rem;line-height:1.5}
+.fb.on{display:block;animation:up .25s ease}
+.fb.ok{background:var(--greenlt);border:1px solid var(--green)}
+.fb.ko{background:var(--amberlt);border:1px solid var(--amberbd)}
+.nxt{display:none;width:100%;padding:14px;border:none;border-radius:11px;background:var(--dk);
+  color:#fff;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;margin-top:16px}
+.nxt.on{display:block;animation:up .25s ease}
+.nxt:hover{background:var(--green)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Résultats */
+.res-card{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);
+  border:1px solid var(--border);padding:24px 20px;text-align:center}
+.res-emoji{font-size:3rem}
+.res-card h2{font-family:'Playfair Display',serif;font-weight:900;font-size:1.6rem;color:var(--dk);margin:6px 0}
+.res-score{font-size:2.6rem;font-weight:800;color:var(--green);margin:4px 0}
+.res-pct{color:var(--muted);font-weight:600}
+.res-msg{margin:14px auto 0;max-width:440px;font-size:.95rem;color:var(--ink);line-height:1.5}
+.bythe{margin:22px 0;text-align:left}
+.bythe h3{font-size:.95rem;color:var(--dk);margin-bottom:12px;font-weight:700}
+.bt-row{margin-bottom:13px}
+.bt-top{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:5px}
+.bt-top .nm{font-weight:600;color:var(--dk)}
+.bt-top .sc{color:var(--muted);font-weight:600}
+.bt-track{height:9px;background:var(--border);border-radius:99px;overflow:hidden}
+.bf{height:100%;border-radius:99px;transition:width .5s ease}
+.bf.g{background:linear-gradient(90deg,var(--green),#3EA065)}
+.bf.m{background:linear-gradient(90deg,var(--amber),#E8A83E)}
+.bf.l{background:linear-gradient(90deg,var(--red),#D05050)}
+.btn-sec{width:100%;padding:13px;border:2px solid var(--green);border-radius:11px;background:#fff;
+  color:var(--green);font-size:.98rem;font-weight:700;font-family:inherit;cursor:pointer;margin-top:10px}
+.btn-sec:hover{background:var(--greenlt)}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">Le travail en France</div>
+  <div class="sub">Quiz de découverte · Niveau A2 / B1</div>
+</header>
+
+<div class="prog-wrap" id="prog-wrap">
+  <div class="prog-top"><span id="prog-txt">Question 1 / 25</span><span id="prog-pct">0%</span></div>
+  <div class="prog-track"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+</div>
+
+<main>
+  <!-- ACCUEIL -->
+  <div id="s-home">
+    <div class="hero-card">
+      <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg" class="hero-svg" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A5C2E"/><stop offset="1" stop-color="#2D7A42"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="280" fill="url(#g1)"/>
+  <circle cx="660" cy="60" r="150" fill="#ffffff" opacity="0.05"/>
+  <circle cx="120" cy="240" r="110" fill="#ffffff" opacity="0.05"/>
+  <!-- mallette -->
+  <g transform="translate(330,80)">
+    <rect x="0" y="40" width="140" height="95" rx="12" fill="#F0C24B"/>
+    <rect x="0" y="40" width="140" height="30" rx="12" fill="#E0A93B"/>
+    <rect x="50" y="20" width="40" height="28" rx="8" fill="none" stroke="#F0C24B" stroke-width="9"/>
+    <rect x="60" y="78" width="20" height="14" rx="3" fill="#1A5C2E"/>
+  </g>
+  <!-- documents stylisés -->
+  <g transform="translate(150,95)" opacity="0.92">
+    <rect x="0" y="0" width="70" height="90" rx="6" fill="#ffffff"/>
+    <rect x="12" y="14" width="46" height="6" rx="3" fill="#1A5C2E"/>
+    <rect x="12" y="30" width="36" height="5" rx="2.5" fill="#C8D8CC"/>
+    <rect x="12" y="44" width="46" height="5" rx="2.5" fill="#C8D8CC"/>
+    <rect x="12" y="58" width="30" height="5" rx="2.5" fill="#C8D8CC"/>
+  </g>
+  <g transform="translate(560,100)" opacity="0.92">
+    <rect x="0" y="0" width="70" height="90" rx="6" fill="#ffffff"/>
+    <circle cx="35" cy="26" r="13" fill="#F0C24B"/>
+    <rect x="12" y="50" width="46" height="5" rx="2.5" fill="#C8D8CC"/>
+    <rect x="12" y="64" width="36" height="5" rx="2.5" fill="#C8D8CC"/>
+  </g>
+</svg>
+      <div class="hero-body">
+        <h1>Comprendre le travail en France</h1>
+        <p>Un quiz simple pour découvrir les mots et les règles du monde du travail :
+           la candidature, le contrat, le salaire, la fin du contrat et le chômage.</p>
+        <div class="themes"><div class="th-item"><span class="ic">📝</span><div><div class="nm">La candidature et l'embauche</div><div class="lb">Thème 1/5</div></div></div><div class="th-item"><span class="ic">📄</span><div><div class="nm">Les contrats : CDI, CDD, intérim</div><div class="lb">Thème 2/5</div></div></div><div class="th-item"><span class="ic">⏱️</span><div><div class="nm">Essai, préavis et temps de travail</div><div class="lb">Thème 3/5</div></div></div><div class="th-item"><span class="ic">💶</span><div><div class="nm">Le salaire : brut, net, cotisations</div><div class="lb">Thème 4/5</div></div></div><div class="th-item"><span class="ic">🚪</span><div><div class="nm">Fin du contrat et chômage</div><div class="lb">Thème 5/5</div></div></div></div>
+        <div class="field">
+          <label for="inp-name">Votre prénom et nom</label>
+          <input id="inp-name" type="text" placeholder="Exemple : Marie Dupont" autocomplete="name">
+          <div class="err" id="name-err">Merci d'écrire votre prénom et votre nom.</div>
+        </div>
+        <button class="btn" type="button" onclick="tryStart()">Commencer le quiz →</button>
+        <p class="note">25 questions · 5 thèmes · Une explication après chaque réponse.<br>
+           À la fin, vous pourrez envoyer votre résultat à votre formateur.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION -->
+  <div id="s-question" style="display:none">
+    <div class="q-head"><span class="q-chip" id="q-chip">Thème</span></div>
+    <div class="q-card">
+      <div class="q-txt" id="q-txt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <button class="nxt" id="nxt" type="button" onclick="nextQ()">Continuer →</button>
+    </div>
+  </div>
+
+  <!-- RESULTATS -->
+  <div id="s-results" style="display:none">
+    <div class="res-card">
+      <div class="res-emoji" id="res-emoji">🏆</div>
+      <h2>Quiz terminé !</h2>
+      <div class="res-score" id="res-score">0 / 25</div>
+      <div class="res-pct" id="res-pct">0%</div>
+      <p class="res-msg" id="res-msg"></p>
+      <div class="bythe" id="by-theme"></div>
+      <button class="btn" type="button" onclick="sendEmail()">✉️ Envoyer mon résultat au formateur</button>
+      <button class="btn-sec" type="button" onclick="restart()">↺ Recommencer le quiz</button>
+    </div>
+  </div>
+</main>
+
+<script>
+var QS=[{"th":0,"q":"Quand on cherche un travail, on envoie souvent deux documents. Lesquels ?","o":["Un passeport et une photo","Un CV et une lettre de motivation","Un contrat et une fiche de paie","Un diplôme et une carte bancaire"],"a":1,"e":"Le CV présente votre parcours (expériences, diplômes). La lettre de motivation explique pourquoi vous voulez ce poste."},{"th":0,"q":"Que veut dire « CV » ?","o":["Carte de visite","Contrat de vente","Centre de visite","Curriculum vitae"],"a":3,"e":"Le CV (curriculum vitae) résume votre formation et vos expériences professionnelles."},{"th":0,"q":"À quoi sert un entretien d'embauche ?","o":["À signer tout de suite le contrat","À rencontrer l'employeur pour présenter sa candidature","À toucher son premier salaire","À demander le chômage"],"a":1,"e":"Pendant l'entretien d'embauche, l'employeur pose des questions et vous montrez votre motivation."},{"th":0,"q":"Une « offre d'emploi », c'est :","o":["Un cadeau de l'entreprise","Une augmentation de salaire","Une annonce qui propose un poste à pourvoir","Un jour de congé"],"a":2,"e":"L'offre d'emploi (ou annonce) décrit le poste recherché : les missions, le lieu, le type de contrat."},{"th":0,"q":"Où peut-on trouver beaucoup d'offres d'emploi en France ?","o":["Sur le site de France Travail (ex-Pôle emploi)","Uniquement à la mairie","Seulement dans les banques","Seulement à la Poste"],"a":0,"e":"France Travail (anciennement Pôle emploi) publie de nombreuses offres. Il y a aussi des sites privés et les agences d'intérim."},{"th":1,"q":"Que signifie « CDI » ?","o":["Contrat de durée intermédiaire","Contrat à durée indéterminée","Contrat de droit individuel","Contrat de demande d'inscription"],"a":1,"e":"Le CDI (contrat à durée indéterminée) n'a pas de date de fin : c'est le contrat le plus stable."},{"th":1,"q":"Que signifie « CDD » ?","o":["Contrat de droit durable","Contrat de deux dimanches","Contrat de demande d'emploi","Contrat à durée déterminée"],"a":3,"e":"Le CDD (contrat à durée déterminée) a une date de fin prévue à l'avance."},{"th":1,"q":"Quel contrat est le plus stable, sans date de fin ?","o":["Le CDI","Le CDD","L'intérim","Le stage"],"a":0,"e":"Le CDI continue tant que l'employeur ou le salarié ne décide pas d'y mettre fin : il n'a pas de date de fin."},{"th":1,"q":"Qu'est-ce que l'intérim (travail temporaire) ?","o":["Un travail sans salaire","Un travail réservé aux retraités","Un travail seulement le week-end","Un travail court organisé par une agence d'intérim"],"a":3,"e":"En intérim, une agence de travail temporaire vous envoie en mission dans une entreprise, pour une durée limitée."},{"th":1,"q":"Dans l'intérim, combien y a-t-il d'acteurs principaux ?","o":["Trois : le salarié, l'agence d'intérim et l'entreprise","Un seul : le salarié","Deux : le salarié et l'État","Quatre, en comptant la famille"],"a":0,"e":"L'intérimaire est employé par l'agence d'intérim, mais il travaille dans une entreprise « utilisatrice »."},{"th":2,"q":"Qu'est-ce que la période d'essai ?","o":["Une période sans salaire","Les vacances payées","Une période de début pour vérifier si le poste convient","Le dernier mois avant la retraite"],"a":2,"e":"Pendant la période d'essai, l'employeur et le salarié peuvent arrêter le contrat facilement et rapidement."},{"th":2,"q":"Qu'est-ce que le préavis ?","o":["Un bonus de fin d'année","Une prime de Noël","Un jour férié","La période de travail entre l'annonce du départ et le départ réel"],"a":3,"e":"Quand on démissionne ou qu'on est licencié, on doit souvent continuer à travailler pendant le préavis (par exemple un mois)."},{"th":2,"q":"En France, la durée légale du travail à temps plein est de :","o":["20 heures par semaine","50 heures par semaine","35 heures par semaine","60 heures par semaine"],"a":2,"e":"La durée légale est de 35 heures par semaine. Au-delà, ce sont souvent des heures supplémentaires."},{"th":2,"q":"Un salarié à « temps partiel » travaille :","o":["Plus de 35 heures par semaine","Moins de 35 heures par semaine","Exactement 35 heures","Seulement la nuit"],"a":1,"e":"Le temps partiel est une durée inférieure à la durée légale de 35 heures (par exemple 20 h ou 28 h)."},{"th":2,"q":"Pendant la période d'essai, qui peut arrêter le contrat ?","o":["L'employeur ou le salarié","Seulement l'employeur","Seulement le salarié","Seulement l'État"],"a":0,"e":"La période d'essai protège les deux : chacun peut décider d'arrêter, en respectant un court délai de prévenance."},{"th":3,"q":"Que veut dire « salaire brut » ?","o":["Le salaire après les cotisations","L'argent reçu sur le compte","Le salaire avant de retirer les cotisations","Le salaire des cadres seulement"],"a":2,"e":"Le salaire brut est le montant total, avant le retrait des cotisations sociales."},{"th":3,"q":"Que veut dire « salaire net » ?","o":["Le salaire avant les cotisations","Le salaire que le salarié reçoit vraiment sur son compte","Le salaire du patron","Un salaire sans impôt à vie"],"a":1,"e":"Le salaire net est ce qui reste après les cotisations : c'est la somme versée sur le compte bancaire."},{"th":3,"q":"Le salaire net est généralement :","o":["Plus grand que le salaire brut","Égal au salaire brut","Toujours égal à zéro","Plus petit que le salaire brut"],"a":3,"e":"On retire les cotisations du salaire brut : le salaire net est donc inférieur au salaire brut."},{"th":3,"q":"À quoi servent les cotisations sociales ?","o":["À financer la santé, la retraite et le chômage","À payer les vacances du patron","À acheter le matériel de bureau","À payer le loyer de l'entreprise"],"a":0,"e":"Les cotisations financent la protection sociale : assurance maladie, retraite, assurance chômage, etc."},{"th":3,"q":"Le document qui montre le salaire et les cotisations s'appelle :","o":["La carte d'identité","Le contrat de location","La fiche de paie (bulletin de salaire)","Le ticket de caisse"],"a":2,"e":"La fiche de paie (ou bulletin de salaire) détaille le salaire brut, les cotisations et le salaire net."},{"th":4,"q":"La « démission », c'est quand :","o":["L'employeur renvoie le salarié","L'entreprise ferme","Le salarié part en vacances","Le salarié décide lui-même de quitter son emploi"],"a":3,"e":"La démission est une décision du salarié, qui choisit de partir de son travail."},{"th":4,"q":"Le « licenciement », c'est quand :","o":["L'employeur met fin au contrat du salarié","Le salarié décide de partir","Le salarié prend sa retraite","Le salarié change de bureau"],"a":0,"e":"Le licenciement vient de l'employeur. Il peut être pour un motif personnel (faute) ou pour un motif économique."},{"th":4,"q":"Un licenciement « pour motif économique » arrive quand :","o":["Le salarié arrive en retard une fois","L'entreprise a des difficultés ou supprime des postes","Le salarié prend un congé","Le salarié change de coiffure"],"a":1,"e":"Le licenciement économique n'est pas lié au comportement du salarié, mais aux difficultés de l'entreprise."},{"th":4,"q":"Pour recevoir l'allocation chômage, il faut surtout :","o":["Avoir assez travaillé et avoir perdu son emploi involontairement","Être parti volontairement en vacances","Avoir gagné au loto","N'avoir jamais travaillé"],"a":0,"e":"En général, il faut avoir travaillé au moins 6 mois récemment, s'inscrire à France Travail et chercher activement un emploi."},{"th":4,"q":"En général, après une simple démission, on :","o":["A toujours droit au chômage","Reçoit un double salaire","N'a pas droit à l'allocation chômage (sauf cas particuliers)","Part directement à la retraite"],"a":2,"e":"Le chômage indemnise surtout la perte involontaire d'emploi (licenciement, fin de CDD). La démission « simple » n'ouvre pas de droits, sauf démission dite « légitime »."}];
+var THEMES=[{"id":"t1","ic":"📝","label":"Thème 1/5","name":"La candidature et l'embauche"},{"id":"t2","ic":"📄","label":"Thème 2/5","name":"Les contrats : CDI, CDD, intérim"},{"id":"t3","ic":"⏱️","label":"Thème 3/5","name":"Essai, préavis et temps de travail"},{"id":"t4","ic":"💶","label":"Thème 4/5","name":"Le salaire : brut, net, cotisations"},{"id":"t5","ic":"🚪","label":"Thème 5/5","name":"Fin du contrat et chômage"}];
+var TOTAL=25;
+
+var EMAIL="r.fabbri@fjt-tarbes.fr";
+var QUIZ="Quiz – Le travail en France";
+var appName="",cur=0,score=0,answered=false;
+var themeScores={};THEMES.forEach(function(t,i){themeScores[i]=0;});
+
+function showScreen(id){
+  ["s-home","s-question","s-results"].forEach(function(s){
+    document.getElementById(s).style.display="none";
+  });
+  document.getElementById(id).style.display="block";
+  document.getElementById("prog-wrap").style.display=(id==="s-question")?"block":"none";
+  window.scrollTo(0,0);
+}
+
+function tryStart(){
+  var n=document.getElementById("inp-name").value.trim();
+  if(!n||n.length<2){
+    document.getElementById("name-err").style.display="block";
+    document.getElementById("inp-name").focus();return;
+  }
+  document.getElementById("name-err").style.display="none";
+  appName=n;cur=0;score=0;answered=false;
+  THEMES.forEach(function(t,i){themeScores[i]=0;});
+  showScreen("s-question");showQ();
+}
+
+function showQ(){
+  answered=false;
+  var q=QS[cur];
+  var th=THEMES[q.th];
+  var pct=Math.round(cur/TOTAL*100);
+  document.getElementById("prog-bar").style.width=pct+"%";
+  document.getElementById("prog-txt").textContent="Question "+(cur+1)+" / "+TOTAL;
+  document.getElementById("prog-pct").textContent=pct+"%";
+  document.getElementById("q-chip").textContent=th.ic+"  "+th.name;
+  document.getElementById("q-txt").textContent=q.q;
+  var box=document.getElementById("opts");box.innerHTML="";
+  var letters=["A","B","C","D"];
+  q.o.forEach(function(opt,i){
+    var b=document.createElement("button");
+    b.className="opt";b.type="button";
+    b.innerHTML='<span class="ltr">'+letters[i]+'</span><span>'+opt+'</span>';
+    b.onclick=function(){selOpt(i,b);};
+    box.appendChild(b);
+  });
+  var fb=document.getElementById("fb");fb.className="fb";fb.innerHTML="";
+  document.getElementById("nxt").className="nxt";
+}
+
+function selOpt(i,btn){
+  if(answered)return;answered=true;
+  var q=QS[cur];
+  var btns=document.querySelectorAll(".opt");
+  btns.forEach(function(b){b.disabled=true;});
+  var ok=(i===q.a);
+  if(ok){btn.classList.add("ok");score++;themeScores[q.th]++;}
+  else{btn.classList.add("ko");btns[q.a].classList.add("show-ok");}
+  var fb=document.getElementById("fb");
+  fb.className="fb on "+(ok?"ok":"ko");
+  fb.innerHTML="<strong>"+(ok?"✅ Bonne réponse !":"❌ Réponse incorrecte.")+"</strong> "+q.e;
+  document.getElementById("nxt").className="nxt on";
+}
+
+function nextQ(){
+  cur++;
+  if(cur>=TOTAL)showResults();
+  else{showScreen("s-question");showQ();}
+}
+
+function showResults(){
+  showScreen("s-results");
+  var pct=Math.round(score/TOTAL*100);
+  var emoji,msg;
+  if(pct>=80){emoji="🏆";msg="Excellent ! Vous connaissez bien les règles du travail en France.";}
+  else if(pct>=60){emoji="👍";msg="Bon travail ! Quelques notions sont à revoir avec votre formateur.";}
+  else if(pct>=40){emoji="📚";msg="C'est un début. Reprenez les thèmes en rouge pour progresser.";}
+  else{emoji="💪";msg="Pas de panique : reprenez les fiches avec votre formateur, vous allez y arriver.";}
+  document.getElementById("res-emoji").textContent=emoji;
+  document.getElementById("res-score").textContent=score+" / "+TOTAL;
+  document.getElementById("res-pct").textContent=pct+"% de bonnes réponses";
+  document.getElementById("res-msg").textContent=msg;
+  var counts={};THEMES.forEach(function(t,i){counts[i]=0;});
+  QS.forEach(function(q){counts[q.th]++;});
+  var box=document.getElementById("by-theme");box.innerHTML="<h3>Résultats par thème</h3>";
+  THEMES.forEach(function(t,i){
+    var sc=themeScores[i],tot=counts[i];
+    var p=tot?Math.round(sc/tot*100):0;
+    var cl=p>=75?"g":(p>=50?"m":"l");
+    var row=document.createElement("div");row.className="bt-row";
+    row.innerHTML='<div class="bt-top"><span class="nm">'+t.ic+' '+t.name+'</span>'+
+      '<span class="sc">'+sc+'/'+tot+'</span></div>'+
+      '<div class="bt-track"><div class="bf '+cl+'" style="width:'+p+'%"></div></div>';
+    box.appendChild(row);
+  });
+}
+
+function sendEmail(){
+  var pct=Math.round(score/TOTAL*100);
+  var counts={};THEMES.forEach(function(t,i){counts[i]=0;});
+  QS.forEach(function(q){counts[q.th]++;});
+  var body="Résultats du quiz : Le travail en France\n";
+  body+="----------------------------------------\n\n";
+  body+="Apprenant(e) : "+appName+"\n";
+  body+="Score total : "+score+"/"+TOTAL+" ("+pct+"%)\n\n";
+  body+="Détail par thème :\n";
+  THEMES.forEach(function(t,i){
+    body+="- "+t.name+" : "+themeScores[i]+"/"+counts[i]+"\n";
+  });
+  body+="\n(Résultat envoyé depuis le quiz interactif ATRIUM.)";
+  window.location.href="mailto:"+EMAIL+
+    "?subject="+encodeURIComponent("[Quiz Travail] "+appName+" - "+pct+"%")+
+    "&body="+encodeURIComponent(body);
+}
+
+function restart(){
+  document.getElementById("inp-name").value="";
+  showScreen("s-home");
+}
+
+document.addEventListener("DOMContentLoaded",function(){
+  var inp=document.getElementById("inp-name");
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")tryStart();});
+});
+
+</script>
+</body>
+</html>
